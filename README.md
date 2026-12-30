@@ -120,7 +120,3 @@ Images, dans `app/src/main/res/drawable/` :
 
 - **Après un redémarrage du téléphone**, il faut rouvrir l'app une fois. De même après « Forcer l'arrêt ».
 - **Économies d'énergie** : certains téléphones coupent les apps en arrière-plan. Si la lampe ne répond plus, autoriser DistLamp à utiliser la batterie sans restriction.
-
-## Prochaines étapes
-
-- Relancer l'écoute au démarrage du téléphone
