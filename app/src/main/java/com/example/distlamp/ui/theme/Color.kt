@@ -2,10 +2,16 @@ package com.example.distlamp.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-val Purple80 = Color(0xFFD0BCFF)
-val PurpleGrey80 = Color(0xFFCCC2DC)
-val Pink80 = Color(0xFFEFB8C8)
+// Couleurs de l'icône
+val BleuNuit = Color(0xFF14213D)
+val Jaune = Color(0xFFFFC94D)
+val Creme = Color(0xFFF4F1EA)
 
-val Purple40 = Color(0xFF6650a4)
-val PurpleGrey40 = Color(0xFF625b71)
-val Pink40 = Color(0xFF7D5260)
+// Fond de l'app : assez clair pour que l'icône bleu nuit s'en détache
+val GrisFond = Color(0xFF45484D)
+
+// Textes secondaires, contours et erreurs
+val GrisMoyen = Color(0xFF5A5E64)
+val GrisContour = Color(0xFFA9ADB4)
+val GrisClair = Color(0xFFD3D5D9)
+val RougeClair = Color(0xFFFFB4AB)

@@ -2,14 +2,17 @@ package com.example.distlamp
 
 import android.Manifest
 import android.content.pm.PackageManager
+import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.material3.MaterialTheme
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LifecycleStartEffect
+import com.example.distlamp.ui.theme.DistLampTheme
 
 class MainActivity : ComponentActivity() {
 
@@ -21,9 +24,12 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Icônes claires dans les barres du système, sur le fond sombre de l'app
+        val barres = SystemBarStyle.dark(Color.TRANSPARENT)
+        enableEdgeToEdge(statusBarStyle = barres, navigationBarStyle = barres)
 
         setContent {
-            MaterialTheme {
+            DistLampTheme {
                 if (controleur.connecte) {
                     // À l'ouverture de l'app et après une connexion
                     LifecycleStartEffect(Unit) {

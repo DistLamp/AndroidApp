@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Icône avec son carré, pour l'écran de lancement (Android 12+).
+     Le carré arrondi tient dans le cercle de 192 dp qu'Android garantit visible. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="288dp"
+    android:height="288dp"
+    android:viewportWidth="288"
+    android:viewportHeight="288">
+    <path
+        android:fillColor="@color/bleu_nuit"
+        android:pathData="M95,69h98a26,26 0,0 1,26 26v98a26,26 0,0 1,-26 26h-98a26,26 0,0 1,-26 -26v-98a26,26 0,0 1,26 -26z" />
+    <group
+        android:scaleX="0.29296875"
+        android:scaleY="0.29296875"
+        android:translateX="69"
+        android:translateY="69">
+        <path
+            android:fillAlpha="0.16"
+            android:fillColor="#FFC94D"
+            android:pathData="M187.272,242.704 L269.296,324.728 L458.094,266.038 L245.962,53.906 Z" />
+        <path
+            android:pathData="M234.365 213.995 C268.212 216.953 295.047 243.788 298.005 277.635"
+            android:strokeWidth="20"
+            android:strokeAlpha="1"
+            android:strokeColor="#FFC94D"
+            android:strokeLineCap="round" />
+        <path
+            android:pathData="M238.679 164.144 C296.76 169.184 342.816 215.24 347.856 273.321"
+            android:strokeWidth="20"
+            android:strokeAlpha="0.75"
+            android:strokeColor="#FFC94D"
+            android:strokeLineCap="round" />
+        <path
+            android:pathData="M243.063 114.364 C325.276 121.54 390.46 186.724 397.636 268.937"
+            android:strokeWidth="20"
+            android:strokeAlpha="0.5"
+            android:strokeColor="#FFC94D"
+            android:strokeLineCap="round" />
+        <path
+            android:fillColor="#F4F1EA"
+            android:pathData="M178.787 304.929 L207.071 333.213 C212.538 338.681 212.538 347.545 207.071 353.012 L134.946 425.137 C129.479 430.604 120.615 430.604 115.147 425.137 L86.863 396.853 C81.396 391.385 81.396 382.521 86.863 377.054 L158.988 304.929 C164.455 299.462 173.319 299.462 178.787 304.929 Z" />
+        <path
+            android:fillColor="#F4F1EA"
+            android:pathData="M161.816,302.101 L209.899,350.184 L269.296,324.728 L187.272,242.704 Z" />
+        <path
+            android:fillColor="#FFC94D"
+            android:pathData="M199.293 240.582 L271.418 312.707 C274.151 315.441 274.151 319.873 271.418 322.607 L271.418 322.607 C268.684 325.34 264.252 325.34 261.518 322.607 L189.393 250.482 C186.66 247.748 186.66 243.316 189.393 240.582 L189.393 240.582 C192.127 237.849 196.559 237.849 199.293 240.582 Z" />
+        <path
+            android:fillColor="#14213D"
+            android:pathData="M155.452 372.104 C151.157 376.4 144.192 376.4 139.896 372.104 C135.6 367.808 135.6 360.843 139.896 356.548 C144.192 352.252 151.157 352.252 155.452 356.548 C159.748 360.843 159.748 367.808 155.452 372.104 Z" />
+    </group>
+</vector>
