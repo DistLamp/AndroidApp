@@ -16,7 +16,7 @@ import androidx.core.content.ContextCompat
  * Garde l'écoute de Firebase active quand l'app n'est plus à l'écran.
  * Android impose en échange une notification permanente.
  */
-class LampeService : Service() {
+class LampService : Service() {
 
     private val controleur get() = (application as DistLampApp).controleur
 
@@ -59,11 +59,11 @@ class LampeService : Service() {
             this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE
         )
         val arreter = PendingIntent.getService(
-            this, 0, Intent(this, LampeService::class.java).setAction(ACTION_ARRETER),
+            this, 0, Intent(this, LampService::class.java).setAction(ACTION_ARRETER),
             PendingIntent.FLAG_IMMUTABLE
         )
         return NotificationCompat.Builder(this, CANAL)
-            .setSmallIcon(R.drawable.ic_lampe)
+            .setSmallIcon(R.drawable.ic_lamp)
             .setContentTitle("Lampe pilotable à distance")
             .setContentText("DistLamp attend les commandes")
             .setContentIntent(ouvrir)
@@ -82,14 +82,14 @@ class LampeService : Service() {
         /** À appeler quand l'app est visible : Android le refuse en arrière-plan. */
         fun demarrer(context: Context) {
             try {
-                ContextCompat.startForegroundService(context, Intent(context, LampeService::class.java))
+                ContextCompat.startForegroundService(context, Intent(context, LampService::class.java))
             } catch (e: IllegalStateException) {
                 Log.e(TAG, "Démarrage refusé : ${e.message}")
             }
         }
 
         fun arreter(context: Context) {
-            context.stopService(Intent(context, LampeService::class.java))
+            context.stopService(Intent(context, LampService::class.java))
         }
     }
 }

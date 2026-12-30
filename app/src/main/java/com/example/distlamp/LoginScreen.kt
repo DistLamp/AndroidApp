@@ -25,7 +25,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 
 @Composable
-fun ConnexionScreen(
+fun LoginScreen(
     enCours: Boolean,
     erreur: String?,
     onConnexion: (email: String, motDePasse: String) -> Unit

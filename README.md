@@ -81,8 +81,8 @@ Tant que ces règles ne sont pas publiées, une base en mode test reste ouverte 
 
 | Tests | Commande | Appareil requis |
 |---|---|---|
-| Logique de la lampe (`LampeTest`) | `./gradlew :app:testDebugUnitTest` | Non |
-| Écrans et messages d'erreur (`LampeScreenTest`, `ConnexionScreenTest`, `ErreursTest`) | `./gradlew :app:connectedDebugAndroidTest` | Oui |
+| Logique de la lampe (`LampTest`) | `./gradlew :app:testDebugUnitTest` | Non |
+| Écrans et messages d'erreur (`LampScreenTest`, `LoginScreenTest`, `ErrorsTest`) | `./gradlew :app:connectedDebugAndroidTest` | Oui |
 
 Ces tests n'écrivent pas dans Firebase et n'allument pas la lampe.
 
@@ -96,13 +96,13 @@ ANDROID_SERIAL=emulator-5554 ./gradlew :app:connectedDebugAndroidTest
 
 Dans `app/src/main/java/com/example/distlamp/` :
 
-- `Controleur.kt` : gère la connexion, écoute Firebase et pilote le flash de l'appareil
-- `LampeService.kt` : garde l'écoute active en arrière-plan et affiche la notification
+- `LampController.kt` : gère la connexion, écoute Firebase et pilote le flash de l'appareil
+- `LampService.kt` : garde l'écoute active en arrière-plan et affiche la notification
 - `DistLampApp.kt` : partage le contrôleur entre l'écran et le service
 - `MainActivity.kt` : affiche le bon écran et démarre l'écoute
-- `Lampe.kt` : applique les valeurs reçues et retient l'état de la lampe
-- `LampeScreen.kt` et `ConnexionScreen.kt` : les écrans, en Jetpack Compose
-- `Erreurs.kt` : traduit les erreurs de connexion
+- `Lamp.kt` : applique les valeurs reçues et retient l'état de la lampe
+- `LampScreen.kt` et `LoginScreen.kt` : les écrans, en Jetpack Compose
+- `Errors.kt` : traduit les erreurs de connexion
 - `ui/theme/` : couleurs et thème
 
 ## Apparence
@@ -114,7 +114,7 @@ Images, dans `app/src/main/res/drawable/` :
 - `logo.xml` : logo complet, en haut de l'écran principal
 - `ic_launcher_foreground.xml` et `ic_launcher_monochrome.xml` : icône de l'app
 - `ic_splash.xml` : icône de l'écran de lancement (Android 12 et plus)
-- `ic_lampe.xml` : icône de la notification
+- `ic_lamp.xml` : icône de la notification
 
 ## Limites actuelles
 

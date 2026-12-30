@@ -22,7 +22,7 @@ import androidx.compose.ui.unit.dp
 
 /** @param onCommande reçoit l'état demandé par l'utilisateur (`true` = allumer) */
 @Composable
-fun LampeScreen(
+fun LampScreen(
     allumee: Boolean,
     flashDisponible: Boolean,
     enEcoute: Boolean,

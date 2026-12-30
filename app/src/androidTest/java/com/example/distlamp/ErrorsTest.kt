@@ -8,7 +8,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 /** Sur appareil : les exceptions Firebase ont besoin des classes Android. */
-class ErreursTest {
+class ErrorsTest {
 
     @Test
     fun mauvaisMotDePasseEtCompteInconnu_memeMessage() {

@@ -33,23 +33,23 @@ class MainActivity : ComponentActivity() {
                 if (controleur.connecte) {
                     // À l'ouverture de l'app et après une connexion
                     LifecycleStartEffect(Unit) {
-                        LampeService.demarrer(this@MainActivity)
+                        LampService.demarrer(this@MainActivity)
                         demanderNotification()
                         onStopOrDispose { }
                     }
                     // Le bouton n'allume pas directement : il écrit dans Firebase,
                     // exactement comme le ferait la télécommande.
-                    LampeScreen(
+                    LampScreen(
                         allumee = controleur.lampe.allumee,
                         flashDisponible = controleur.lampe.flashDisponible,
                         enEcoute = controleur.enEcoute,
                         erreur = controleur.erreur,
                         onCommande = controleur::commander,
-                        onReprendre = { LampeService.demarrer(this) },
+                        onReprendre = { LampService.demarrer(this) },
                         onDeconnexion = controleur::deconnecter
                     )
                 } else {
-                    ConnexionScreen(
+                    LoginScreen(
                         enCours = controleur.connexionEnCours,
                         erreur = controleur.erreur,
                         onConnexion = controleur::connecter

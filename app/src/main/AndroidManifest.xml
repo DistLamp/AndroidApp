@@ -30,7 +30,7 @@
         </activity>
 
         <service
-            android:name=".LampeService"
+            android:name=".LampService"
             android:exported="false"
             android:foregroundServiceType="specialUse">
             <property

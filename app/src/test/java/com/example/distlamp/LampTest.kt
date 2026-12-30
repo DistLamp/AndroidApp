@@ -5,7 +5,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-class LampeTest {
+class LampTest {
 
     /** Fausse torche : note les ordres reçus et peut simuler une panne. */
     private class FausseTorche : Torche {
@@ -19,7 +19,7 @@ class LampeTest {
     }
 
     private val torche = FausseTorche()
-    private val lampe = Lampe(torche)
+    private val lampe = Lamp(torche)
 
     @Test
     fun `la lampe est eteinte au depart et n'envoie aucun ordre`() {
@@ -65,7 +65,7 @@ class LampeTest {
 
     @Test
     fun `sans flash la lampe ne s'allume jamais`() {
-        val sansFlash = Lampe(null)
+        val sansFlash = Lamp(null)
         sansFlash.appliquer(true)
 
         assertFalse(sansFlash.flashDisponible)

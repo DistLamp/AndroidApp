@@ -17,16 +17,16 @@ import com.google.firebase.database.ValueEventListener
 /**
  * Relie le compte et la base Firebase au flash de l'appareil.
  *
- * L'écoute est démarrée et arrêtée par [LampeService], pas par l'écran :
+ * L'écoute est démarrée et arrêtée par [LampService], pas par l'écran :
  * elle continue donc quand l'app n'est plus affichée.
  */
-class Controleur(private val context: Context) {
+class LampController(private val context: Context) {
 
     // La "boîte aux lettres" partagée : une simple valeur true/false dans Firebase
     private val ref = FirebaseDatabase.getInstance().getReference("lamp")
     private val auth = FirebaseAuth.getInstance()
 
-    val lampe = Lampe(trouverTorche())
+    val lampe = Lamp(trouverTorche())
 
     var connecte by mutableStateOf(auth.currentUser != null)
         private set
@@ -48,7 +48,7 @@ class Controleur(private val context: Context) {
         override fun onCancelled(error: DatabaseError) {
             // Firebase a déjà retiré l'écoute (par exemple : accès refusé par les règles)
             Log.e(TAG, "Erreur Firebase : ${error.message}")
-            LampeService.arreter(context)
+            LampService.arreter(context)
             erreur = "Accès à la base refusé"
         }
     }
@@ -56,7 +56,7 @@ class Controleur(private val context: Context) {
     init {
         auth.addAuthStateListener {
             connecte = it.currentUser != null
-            if (!connecte) LampeService.arreter(context)
+            if (!connecte) LampService.arreter(context)
         }
     }
 

@@ -12,7 +12,7 @@ import org.junit.Rule
 import org.junit.Test
 
 /** Teste l'écran seul : aucune vraie connexion n'est tentée. */
-class ConnexionScreenTest {
+class LoginScreenTest {
 
     @get:Rule
     val compose = createComposeRule()
@@ -21,7 +21,7 @@ class ConnexionScreenTest {
 
     private fun afficher(enCours: Boolean = false, erreur: String? = null) {
         compose.setContent {
-            ConnexionScreen(enCours, erreur, onConnexion = { e, m -> envois += e to m })
+            LoginScreen(enCours, erreur, onConnexion = { e, m -> envois += e to m })
         }
     }
 

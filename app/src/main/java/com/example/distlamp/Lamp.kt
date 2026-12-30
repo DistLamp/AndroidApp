@@ -14,7 +14,7 @@ fun interface Torche {
  *
  * @param torche le flash à piloter, ou `null` si l'appareil n'en a pas
  */
-class Lampe(private val torche: Torche?) {
+class Lamp(private val torche: Torche?) {
 
     // État affiché à l'écran (Compose se redessine quand il change)
     var allumee by mutableStateOf(false)

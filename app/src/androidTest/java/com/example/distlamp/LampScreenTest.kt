@@ -9,7 +9,7 @@ import org.junit.Rule
 import org.junit.Test
 
 /** Teste l'écran seul : ni Firebase ni la vraie torche ne sont utilisés. */
-class LampeScreenTest {
+class LampScreenTest {
 
     @get:Rule
     val compose = createComposeRule()
@@ -27,7 +27,7 @@ class LampeScreenTest {
         erreur: String? = null
     ) {
         compose.setContent {
-            LampeScreen(
+            LampScreen(
                 allumee, flashDisponible, enEcoute, erreur,
                 onCommande = { commandes += it },
                 onReprendre = { reprises++ },
