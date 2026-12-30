@@ -2,6 +2,8 @@
 
 Application Android qui allume et éteint la lampe torche d'un téléphone à distance, via Firebase Realtime Database.
 
+La télécommande est une page web : [en ligne](https://distlampweb.netlify.app/), [code source](https://github.com/DistLamp/webpage).
+
 À utiliser sur ses propres appareils, ou avec l'accord de leur propriétaire.
 
 ## Fonctionnement
@@ -73,7 +75,7 @@ Pour autoriser une personne :
 
 Pour lui retirer l'accès, supprimer cette clé. Le nœud `autorises` n'est modifiable que depuis la console Firebase.
 
-Tant que ces règles ne sont pas publiées, une base en mode test reste ouverte à tous, même avec l'écran de connexion.
+Tant que ces règles ne sont pas publiées, une base en mode test reste ouverte à tous, même avec l'écran de connexion. Firebase coupe ensuite tous les accès au bout de 30 jours, et la lampe ne répond plus.
 
 ## Tests
 
@@ -101,6 +103,18 @@ Dans `app/src/main/java/com/example/distlamp/` :
 - `Lampe.kt` : applique les valeurs reçues et retient l'état de la lampe
 - `LampeScreen.kt` et `ConnexionScreen.kt` : les écrans, en Jetpack Compose
 - `Erreurs.kt` : traduit les erreurs de connexion
+- `ui/theme/` : couleurs et thème
+
+## Apparence
+
+L'app est toujours sombre, avec les mêmes couleurs que la page web : fond `#1C1B22`, textes crème `#F4F1EA`, boutons jaunes `#FFC94D`. Le fond est défini à deux endroits, à modifier ensemble : `ui/theme/Color.kt` et `res/values/colors.xml`.
+
+Images, dans `app/src/main/res/drawable/` :
+
+- `logo.xml` : logo complet, en haut de l'écran principal
+- `ic_launcher_foreground.xml` et `ic_launcher_monochrome.xml` : icône de l'app
+- `ic_splash.xml` : icône de l'écran de lancement (Android 12 et plus)
+- `ic_lampe.xml` : icône de la notification
 
 ## Limites actuelles
 
