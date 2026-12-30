@@ -2,5 +2,5 @@
 <resources>
     <!-- Mêmes valeurs que dans Color.kt -->
     <color name="bleu_nuit">#FF14213D</color>
-    <color name="gris_fond">#FF45484D</color>
+    <color name="gris_fond">#FF1C1B22</color>
 </resources>

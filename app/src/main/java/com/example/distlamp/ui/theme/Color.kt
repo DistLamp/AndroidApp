@@ -7,8 +7,8 @@ val BleuNuit = Color(0xFF14213D)
 val Jaune = Color(0xFFFFC94D)
 val Creme = Color(0xFFF4F1EA)
 
-// Fond de l'app : assez clair pour que l'icône bleu nuit s'en détache
-val GrisFond = Color(0xFF45484D)
+// Fond de l'app, identique à celui de la page web
+val GrisFond = Color(0xFF1C1B22)
 
 // Textes secondaires, contours et erreurs
 val GrisMoyen = Color(0xFF5A5E64)
