@@ -1,0 +1,43 @@
+package com.example.distlamp
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+
+/** @param onCommande reçoit l'état demandé par l'utilisateur (`true` = allumer) */
+@Composable
+fun LampeScreen(
+    allumee: Boolean,
+    flashDisponible: Boolean,
+    onCommande: (Boolean) -> Unit
+) {
+    Column(
+        modifier = Modifier.fillMaxSize(),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text(
+            text = if (allumee) "🔦 Lampe allumée" else "Lampe éteinte",
+            style = MaterialTheme.typography.headlineMedium
+        )
+        Spacer(Modifier.height(24.dp))
+
+        Button(onClick = { onCommande(!allumee) }) {
+            Text(if (allumee) "Éteindre" else "Allumer")
+        }
+
+        if (!flashDisponible) {
+            Spacer(Modifier.height(16.dp))
+            Text("Aucun flash détecté sur cet appareil")
+        }
+    }
+}
