@@ -54,6 +54,11 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     debugImplementation(libs.androidx.compose.ui.tooling)
     implementation(platform("com.google.firebase:firebase-bom:34.19.0"))
+    constraints {
+        implementation("androidx.fragment:fragment:1.8.9") {
+            because("Firebase tire une version trop ancienne pour registerForActivityResult")
+        }
+    }
     implementation("com.google.firebase:firebase-auth")
     implementation("com.google.firebase:firebase-database")
 }

@@ -17,6 +17,12 @@ Il faut se connecter avec un compte Firebase autorisé (e-mail et mot de passe),
 
 Le bouton de l'app n'allume pas directement la lampe : il écrit lui aussi dans Firebase. L'app et la télécommande suivent donc toujours la même valeur.
 
+## Écoute en arrière-plan
+
+L'écoute démarre à l'ouverture de l'app et continue quand elle n'est plus affichée ou que l'écran est éteint. Android impose pour cela une notification permanente.
+
+Le bouton **Arrêter** de la notification (à déplier) coupe l'écoute et éteint la lampe. Rouvrir l'app, ou appuyer sur **Reprendre**, la relance : la dernière valeur de la base est alors appliquée.
+
 ## Prérequis
 
 - Android Studio
@@ -88,15 +94,19 @@ ANDROID_SERIAL=emulator-5554 ./gradlew :app:connectedDebugAndroidTest
 
 Dans `app/src/main/java/com/example/distlamp/` :
 
-- `MainActivity.kt` : gère la connexion, écoute Firebase et pilote le flash de l'appareil
+- `Controleur.kt` : gère la connexion, écoute Firebase et pilote le flash de l'appareil
+- `LampeService.kt` : garde l'écoute active en arrière-plan et affiche la notification
+- `DistLampApp.kt` : partage le contrôleur entre l'écran et le service
+- `MainActivity.kt` : affiche le bon écran et démarre l'écoute
 - `Lampe.kt` : applique les valeurs reçues et retient l'état de la lampe
 - `LampeScreen.kt` et `ConnexionScreen.kt` : les écrans, en Jetpack Compose
 - `Erreurs.kt` : traduit les erreurs de connexion
 
 ## Limites actuelles
 
-- **Premier plan uniquement** : l'app doit être affichée à l'écran pour réagir. À sa réouverture, elle applique la dernière valeur de la base.
+- **Après un redémarrage du téléphone**, il faut rouvrir l'app une fois. De même après « Forcer l'arrêt ».
+- **Économies d'énergie** : certains téléphones coupent les apps en arrière-plan. Si la lampe ne répond plus, autoriser DistLamp à utiliser la batterie sans restriction.
 
 ## Prochaines étapes
 
-- Écouter en arrière-plan avec un service de premier plan
+- Relancer l'écoute au démarrage du téléphone

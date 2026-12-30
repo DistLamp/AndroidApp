@@ -19,8 +19,10 @@ import androidx.compose.ui.unit.dp
 fun LampeScreen(
     allumee: Boolean,
     flashDisponible: Boolean,
+    enEcoute: Boolean,
     erreur: String?,
     onCommande: (Boolean) -> Unit,
+    onReprendre: () -> Unit,
     onDeconnexion: () -> Unit
 ) {
     Column(
@@ -29,13 +31,21 @@ fun LampeScreen(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(
-            text = if (allumee) "🔦 Lampe allumée" else "Lampe éteinte",
+            text = when {
+                !enEcoute -> "Écoute arrêtée"
+                allumee -> "🔦 Lampe allumée"
+                else -> "Lampe éteinte"
+            },
             style = MaterialTheme.typography.headlineMedium
         )
         Spacer(Modifier.height(24.dp))
 
-        Button(onClick = { onCommande(!allumee) }) {
-            Text(if (allumee) "Éteindre" else "Allumer")
+        if (enEcoute) {
+            Button(onClick = { onCommande(!allumee) }) {
+                Text(if (allumee) "Éteindre" else "Allumer")
+            }
+        } else {
+            Button(onClick = onReprendre) { Text("Reprendre") }
         }
 
         if (!flashDisponible) {

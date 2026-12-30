@@ -18,11 +18,19 @@ class LampeScreenTest {
 
     private var deconnexions = 0
 
-    private fun afficher(allumee: Boolean, flashDisponible: Boolean = true, erreur: String? = null) {
+    private var reprises = 0
+
+    private fun afficher(
+        allumee: Boolean,
+        flashDisponible: Boolean = true,
+        enEcoute: Boolean = true,
+        erreur: String? = null
+    ) {
         compose.setContent {
             LampeScreen(
-                allumee, flashDisponible, erreur,
+                allumee, flashDisponible, enEcoute, erreur,
                 onCommande = { commandes += it },
+                onReprendre = { reprises++ },
                 onDeconnexion = { deconnexions++ }
             )
         }
@@ -58,6 +66,19 @@ class LampeScreenTest {
         afficher(allumee = false, flashDisponible = false)
 
         compose.onNodeWithText("Aucun flash détecté sur cet appareil").assertIsDisplayed()
+    }
+
+    @Test
+    fun ecouteArretee_leBoutonProposeDeReprendre() {
+        afficher(allumee = false, enEcoute = false)
+
+        compose.onNodeWithText("Écoute arrêtée").assertIsDisplayed()
+        compose.onNodeWithText("Allumer").assertDoesNotExist()
+        compose.onNodeWithText("Reprendre").performClick()
+        compose.runOnIdle {
+            assertEquals(1, reprises)
+            assertEquals(emptyList<Boolean>(), commandes)
+        }
     }
 
     @Test
