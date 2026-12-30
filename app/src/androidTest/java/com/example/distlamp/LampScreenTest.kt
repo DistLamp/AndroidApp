@@ -14,82 +14,82 @@ class LampScreenTest {
     @get:Rule
     val compose = createComposeRule()
 
-    private val commandes = mutableListOf<Boolean>()
+    private val commands = mutableListOf<Boolean>()
 
-    private var deconnexions = 0
+    private var signOuts = 0
 
-    private var reprises = 0
+    private var resumes = 0
 
-    private fun afficher(
-        allumee: Boolean,
-        flashDisponible: Boolean = true,
-        enEcoute: Boolean = true,
-        erreur: String? = null
+    private fun show(
+        isOn: Boolean,
+        hasFlash: Boolean = true,
+        isListening: Boolean = true,
+        errorMessage: String? = null
     ) {
         compose.setContent {
             LampScreen(
-                allumee, flashDisponible, enEcoute, erreur,
-                onCommande = { commandes += it },
-                onReprendre = { reprises++ },
-                onDeconnexion = { deconnexions++ }
+                isOn, hasFlash, isListening, errorMessage,
+                onCommand = { commands += it },
+                onResumeListening = { resumes++ },
+                onSignOut = { signOuts++ }
             )
         }
     }
 
     @Test
-    fun lampeEteinte_leBoutonDemandeDAllumer() {
-        afficher(allumee = false)
+    fun lampOff_buttonRequestsOn() {
+        show(isOn = false)
 
         compose.onNodeWithText("Lampe éteinte").assertIsDisplayed()
         compose.onNodeWithText("Allumer").performClick()
-        compose.runOnIdle { assertEquals(listOf(true), commandes) }
+        compose.runOnIdle { assertEquals(listOf(true), commands) }
     }
 
     @Test
-    fun lampeAllumee_leBoutonDemandeDEteindre() {
-        afficher(allumee = true)
+    fun lampOn_buttonRequestsOff() {
+        show(isOn = true)
 
         compose.onNodeWithText("🔦 Lampe allumée").assertIsDisplayed()
         compose.onNodeWithText("Éteindre").performClick()
-        compose.runOnIdle { assertEquals(listOf(false), commandes) }
+        compose.runOnIdle { assertEquals(listOf(false), commands) }
     }
 
     @Test
-    fun avecFlash_pasDAvertissement() {
-        afficher(allumee = false)
+    fun withFlash_noWarning() {
+        show(isOn = false)
 
         compose.onNodeWithText("Aucun flash détecté sur cet appareil").assertDoesNotExist()
     }
 
     @Test
-    fun sansFlash_unAvertissementSAffiche() {
-        afficher(allumee = false, flashDisponible = false)
+    fun withoutFlash_showsWarning() {
+        show(isOn = false, hasFlash = false)
 
         compose.onNodeWithText("Aucun flash détecté sur cet appareil").assertIsDisplayed()
     }
 
     @Test
-    fun ecouteArretee_leBoutonProposeDeReprendre() {
-        afficher(allumee = false, enEcoute = false)
+    fun listeningStopped_buttonOffersResume() {
+        show(isOn = false, isListening = false)
 
         compose.onNodeWithText("Écoute arrêtée").assertIsDisplayed()
         compose.onNodeWithText("Allumer").assertDoesNotExist()
         compose.onNodeWithText("Reprendre").performClick()
         compose.runOnIdle {
-            assertEquals(1, reprises)
-            assertEquals(emptyList<Boolean>(), commandes)
+            assertEquals(1, resumes)
+            assertEquals(emptyList<Boolean>(), commands)
         }
     }
 
     @Test
-    fun erreurEtDeconnexion() {
-        afficher(allumee = false, erreur = "Accès à la base refusé")
+    fun errorAndSignOut() {
+        show(isOn = false, errorMessage = "Accès à la base refusé")
 
         compose.onNodeWithText("Accès à la base refusé").assertIsDisplayed()
         compose.onNodeWithText("Se déconnecter").performClick()
         compose.runOnIdle {
-            assertEquals(1, deconnexions)
-            assertEquals(emptyList<Boolean>(), commandes)
+            assertEquals(1, signOuts)
+            assertEquals(emptyList<Boolean>(), commands)
         }
     }
 }

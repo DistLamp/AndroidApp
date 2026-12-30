@@ -3,6 +3,6 @@
 
     <style name="Theme.DistLamp" parent="android:Theme.Material.NoActionBar">
         <!-- Évite un flash d'une autre couleur au lancement -->
-        <item name="android:windowBackground">@color/gris_fond</item>
+        <item name="android:windowBackground">@color/background_gray</item>
     </style>
 </resources>

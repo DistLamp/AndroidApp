@@ -18,69 +18,69 @@ import androidx.core.content.ContextCompat
  */
 class LampService : Service() {
 
-    private val controleur get() = (application as DistLampApp).controleur
+    private val controller get() = (application as DistLampApp).controller
 
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        if (intent?.action == ACTION_ARRETER) {
+        if (intent?.action == ACTION_STOP) {
             stopSelf()
             return START_NOT_STICKY
         }
         try {
-            startForeground(ID_NOTIFICATION, notification())
+            startForeground(NOTIFICATION_ID, notification())
         } catch (e: IllegalStateException) {
             // Android 12+ peut refuser une relance automatique en arrière-plan
             Log.e(TAG, "Service refusé : ${e.message}")
             stopSelf()
             return START_NOT_STICKY
         }
-        if (!controleur.connecte) {
+        if (!controller.isSignedIn) {
             stopSelf()
             return START_NOT_STICKY
         }
-        controleur.ecouter()
+        controller.startListening()
         // Si Android tue le service pour libérer de la mémoire, il le relancera
         return START_STICKY
     }
 
     override fun onDestroy() {
-        controleur.arreterEcoute()
+        controller.stopListening()
         super.onDestroy()
     }
 
     private fun notification(): Notification {
         NotificationManagerCompat.from(this).createNotificationChannel(
-            NotificationChannelCompat.Builder(CANAL, NotificationManagerCompat.IMPORTANCE_LOW)
+            NotificationChannelCompat.Builder(CHANNEL_ID, NotificationManagerCompat.IMPORTANCE_LOW)
                 .setName("Écoute des commandes")
                 .build()
         )
-        val ouvrir = PendingIntent.getActivity(
+        val openIntent = PendingIntent.getActivity(
             this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE
         )
-        val arreter = PendingIntent.getService(
-            this, 0, Intent(this, LampService::class.java).setAction(ACTION_ARRETER),
+        val stopIntent = PendingIntent.getService(
+            this, 0, Intent(this, LampService::class.java).setAction(ACTION_STOP),
             PendingIntent.FLAG_IMMUTABLE
         )
-        return NotificationCompat.Builder(this, CANAL)
+        return NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_lamp)
             .setContentTitle("Lampe pilotable à distance")
             .setContentText("DistLamp attend les commandes")
-            .setContentIntent(ouvrir)
+            .setContentIntent(openIntent)
             .setOngoing(true)
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
-            .addAction(0, "Arrêter", arreter)
+            .addAction(0, "Arrêter", stopIntent)
             .build()
     }
 
     companion object {
-        private const val TAG = "LampeDistance"
-        private const val CANAL = "ecoute"
-        private const val ID_NOTIFICATION = 1
-        private const val ACTION_ARRETER = "com.example.distlamp.ARRETER"
+        private const val TAG = "DistLamp"
+        private const val CHANNEL_ID = "ecoute"
+        private const val NOTIFICATION_ID = 1
+        private const val ACTION_STOP = "com.example.distlamp.STOP"
 
         /** À appeler quand l'app est visible : Android le refuse en arrière-plan. */
-        fun demarrer(context: Context) {
+        fun start(context: Context) {
             try {
                 ContextCompat.startForegroundService(context, Intent(context, LampService::class.java))
             } catch (e: IllegalStateException) {
@@ -88,7 +88,7 @@ class LampService : Service() {
             }
         }
 
-        fun arreter(context: Context) {
+        fun stop(context: Context) {
             context.stopService(Intent(context, LampService::class.java))
         }
     }

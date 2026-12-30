@@ -7,26 +7,26 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 
-private val Couleurs = darkColorScheme(
-    primary = Jaune,
-    onPrimary = BleuNuit,
-    secondary = Jaune,
-    onSecondary = BleuNuit,
-    background = GrisFond,
-    onBackground = Creme,
-    surface = GrisFond,
-    onSurface = Creme,
-    surfaceVariant = GrisMoyen,
-    onSurfaceVariant = GrisClair,
-    outline = GrisContour,
-    error = RougeClair,
-    onError = BleuNuit
+private val DistLampColors = darkColorScheme(
+    primary = Yellow,
+    onPrimary = NightBlue,
+    secondary = Yellow,
+    onSecondary = NightBlue,
+    background = BackgroundGray,
+    onBackground = Cream,
+    surface = BackgroundGray,
+    onSurface = Cream,
+    surfaceVariant = MediumGray,
+    onSurfaceVariant = LightGray,
+    outline = OutlineGray,
+    error = LightRed,
+    onError = NightBlue
 )
 
 /** Thème toujours sombre : fond gris et couleurs de l'icône, quel que soit le réglage du téléphone. */
 @Composable
 fun DistLampTheme(content: @Composable () -> Unit) {
-    MaterialTheme(colorScheme = Couleurs, typography = Typography) {
+    MaterialTheme(colorScheme = DistLampColors, typography = Typography) {
         // Surface peint le fond et donne la bonne couleur par défaut aux textes
         Surface(modifier = Modifier.fillMaxSize(), content = content)
     }

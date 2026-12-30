@@ -11,21 +11,21 @@ import org.junit.Test
 class ErrorsTest {
 
     @Test
-    fun mauvaisMotDePasseEtCompteInconnu_memeMessage() {
-        val attendu = "E-mail ou mot de passe incorrect"
-        assertEquals(attendu, messageErreurConnexion(FirebaseAuthInvalidCredentialsException("CODE", "x")))
-        assertEquals(attendu, messageErreurConnexion(FirebaseAuthInvalidUserException("CODE", "x")))
+    fun wrongPasswordAndUnknownAccount_sameMessage() {
+        val expected = "E-mail ou mot de passe incorrect"
+        assertEquals(expected, signInErrorMessage(FirebaseAuthInvalidCredentialsException("CODE", "x")))
+        assertEquals(expected, signInErrorMessage(FirebaseAuthInvalidUserException("CODE", "x")))
     }
 
     @Test
-    fun reseauAbsentEtTropDeTentatives_messagesDedies() {
-        assertEquals("Pas de connexion Internet", messageErreurConnexion(FirebaseNetworkException("x")))
-        assertEquals("Trop de tentatives, réessaie plus tard", messageErreurConnexion(FirebaseTooManyRequestsException("x")))
+    fun noNetworkAndTooManyAttempts_dedicatedMessages() {
+        assertEquals("Pas de connexion Internet", signInErrorMessage(FirebaseNetworkException("x")))
+        assertEquals("Trop de tentatives, réessaie plus tard", signInErrorMessage(FirebaseTooManyRequestsException("x")))
     }
 
     @Test
-    fun erreurInconnue_messageGeneral() {
-        assertEquals("Connexion impossible", messageErreurConnexion(IllegalStateException("x")))
-        assertEquals("Connexion impossible", messageErreurConnexion(null))
+    fun unknownError_genericMessage() {
+        assertEquals("Connexion impossible", signInErrorMessage(IllegalStateException("x")))
+        assertEquals("Connexion impossible", signInErrorMessage(null))
     }
 }

@@ -8,67 +8,67 @@ import org.junit.Test
 class LampTest {
 
     /** Fausse torche : note les ordres reçus et peut simuler une panne. */
-    private class FausseTorche : Torche {
-        val ordres = mutableListOf<Boolean>()
-        var enPanne = false
+    private class FakeTorch : Torch {
+        val commands = mutableListOf<Boolean>()
+        var isBroken = false
 
-        override fun regler(allumer: Boolean): Boolean {
-            ordres += allumer
-            return !enPanne
+        override fun setEnabled(on: Boolean): Boolean {
+            commands += on
+            return !isBroken
         }
     }
 
-    private val torche = FausseTorche()
-    private val lampe = Lamp(torche)
+    private val torch = FakeTorch()
+    private val lamp = Lamp(torch)
 
     @Test
-    fun `la lampe est eteinte au depart et n'envoie aucun ordre`() {
-        assertFalse(lampe.allumee)
-        assertEquals(emptyList<Boolean>(), torche.ordres)
+    fun `lamp is off at start and sends no command`() {
+        assertFalse(lamp.isOn)
+        assertEquals(emptyList<Boolean>(), torch.commands)
     }
 
     @Test
-    fun `true allume puis false eteint`() {
-        lampe.appliquer(true)
-        assertTrue(lampe.allumee)
+    fun `true turns on then false turns off`() {
+        lamp.update(true)
+        assertTrue(lamp.isOn)
 
-        lampe.appliquer(false)
-        assertFalse(lampe.allumee)
-        assertEquals(listOf(true, false), torche.ordres)
+        lamp.update(false)
+        assertFalse(lamp.isOn)
+        assertEquals(listOf(true, false), torch.commands)
     }
 
     @Test
-    fun `une valeur absente de la base eteint la lampe`() {
-        lampe.appliquer(true)
-        lampe.appliquer(null)
+    fun `missing database value turns the lamp off`() {
+        lamp.update(true)
+        lamp.update(null)
 
-        assertFalse(lampe.allumee)
-        assertEquals(listOf(true, false), torche.ordres)
+        assertFalse(lamp.isOn)
+        assertEquals(listOf(true, false), torch.commands)
     }
 
     @Test
-    fun `si l'allumage echoue la lampe reste affichee eteinte`() {
-        torche.enPanne = true
-        lampe.appliquer(true)
+    fun `lamp stays shown as off when turning on fails`() {
+        torch.isBroken = true
+        lamp.update(true)
 
-        assertFalse(lampe.allumee)
+        assertFalse(lamp.isOn)
     }
 
     @Test
-    fun `si l'extinction echoue la lampe reste affichee allumee`() {
-        lampe.appliquer(true)
-        torche.enPanne = true
-        lampe.appliquer(false)
+    fun `lamp stays shown as on when turning off fails`() {
+        lamp.update(true)
+        torch.isBroken = true
+        lamp.update(false)
 
-        assertTrue(lampe.allumee)
+        assertTrue(lamp.isOn)
     }
 
     @Test
-    fun `sans flash la lampe ne s'allume jamais`() {
-        val sansFlash = Lamp(null)
-        sansFlash.appliquer(true)
+    fun `lamp never turns on without a flash`() {
+        val lampWithoutFlash = Lamp(null)
+        lampWithoutFlash.update(true)
 
-        assertFalse(sansFlash.flashDisponible)
-        assertFalse(sansFlash.allumee)
+        assertFalse(lampWithoutFlash.hasFlash)
+        assertFalse(lampWithoutFlash.isOn)
     }
 }

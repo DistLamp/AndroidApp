@@ -6,7 +6,7 @@ import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
 import com.google.firebase.auth.FirebaseAuthInvalidUserException
 
 /** Traduit une erreur de connexion Firebase en message pour l'utilisateur. */
-fun messageErreurConnexion(erreur: Throwable?): String = when (erreur) {
+fun signInErrorMessage(error: Throwable?): String = when (error) {
     is FirebaseAuthInvalidCredentialsException,
     is FirebaseAuthInvalidUserException -> "E-mail ou mot de passe incorrect"
     is FirebaseNetworkException -> "Pas de connexion Internet"

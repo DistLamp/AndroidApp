@@ -20,16 +20,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 
-/** @param onCommande reçoit l'état demandé par l'utilisateur (`true` = allumer) */
+/** @param onCommand reçoit l'état demandé par l'utilisateur (`true` = allumer) */
 @Composable
 fun LampScreen(
-    allumee: Boolean,
-    flashDisponible: Boolean,
-    enEcoute: Boolean,
-    erreur: String?,
-    onCommande: (Boolean) -> Unit,
-    onReprendre: () -> Unit,
-    onDeconnexion: () -> Unit
+    isOn: Boolean,
+    hasFlash: Boolean,
+    isListening: Boolean,
+    errorMessage: String?,
+    onCommand: (Boolean) -> Unit,
+    onResumeListening: () -> Unit,
+    onSignOut: () -> Unit
 ) {
     Column(
         modifier = Modifier
@@ -52,34 +52,34 @@ fun LampScreen(
         ) {
             Text(
                 text = when {
-                    !enEcoute -> "Écoute arrêtée"
-                    allumee -> "🔦 Lampe allumée"
+                    !isListening -> "Écoute arrêtée"
+                    isOn -> "🔦 Lampe allumée"
                     else -> "Lampe éteinte"
                 },
                 style = MaterialTheme.typography.headlineMedium
             )
             Spacer(Modifier.height(24.dp))
 
-            if (enEcoute) {
-                Button(onClick = { onCommande(!allumee) }) {
-                    Text(if (allumee) "Éteindre" else "Allumer")
+            if (isListening) {
+                Button(onClick = { onCommand(!isOn) }) {
+                    Text(if (isOn) "Éteindre" else "Allumer")
                 }
             } else {
-                Button(onClick = onReprendre) { Text("Reprendre") }
+                Button(onClick = onResumeListening) { Text("Reprendre") }
             }
 
-            if (!flashDisponible) {
+            if (!hasFlash) {
                 Spacer(Modifier.height(16.dp))
                 Text("Aucun flash détecté sur cet appareil")
             }
 
-            if (erreur != null) {
+            if (errorMessage != null) {
                 Spacer(Modifier.height(16.dp))
-                Text(erreur, color = MaterialTheme.colorScheme.error)
+                Text(errorMessage, color = MaterialTheme.colorScheme.error)
             }
 
             Spacer(Modifier.height(24.dp))
-            TextButton(onClick = onDeconnexion) { Text("Se déconnecter") }
+            TextButton(onClick = onSignOut) { Text("Se déconnecter") }
         }
     }
 }

@@ -5,27 +5,27 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 
 /** Le flash de l'appareil. Renvoie `true` si la commande a réussi. */
-fun interface Torche {
-    fun regler(allumer: Boolean): Boolean
+fun interface Torch {
+    fun setEnabled(on: Boolean): Boolean
 }
 
 /**
  * Applique à la torche les valeurs reçues de Firebase et retient son état.
  *
- * @param torche le flash à piloter, ou `null` si l'appareil n'en a pas
+ * @param torch le flash à piloter, ou `null` si l'appareil n'en a pas
  */
-class Lamp(private val torche: Torche?) {
+class Lamp(private val torch: Torch?) {
 
     // État affiché à l'écran (Compose se redessine quand il change)
-    var allumee by mutableStateOf(false)
+    var isOn by mutableStateOf(false)
         private set
 
-    val flashDisponible: Boolean get() = torche != null
+    val hasFlash: Boolean get() = torch != null
 
     /** Une valeur absente de la base (`null`) équivaut à « éteinte ». */
-    fun appliquer(valeur: Boolean?) {
-        val on = valeur ?: false
+    fun update(value: Boolean?) {
+        val on = value ?: false
         // En cas d'échec, on garde l'état précédent : la lampe n'a pas changé
-        if (torche?.regler(on) == true) allumee = on
+        if (torch?.setEnabled(on) == true) isOn = on
     }
 }

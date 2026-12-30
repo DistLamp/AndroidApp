@@ -17,17 +17,17 @@ class LoginScreenTest {
     @get:Rule
     val compose = createComposeRule()
 
-    private val envois = mutableListOf<Pair<String, String>>()
+    private val submissions = mutableListOf<Pair<String, String>>()
 
-    private fun afficher(enCours: Boolean = false, erreur: String? = null) {
+    private fun show(isSigningIn: Boolean = false, errorMessage: String? = null) {
         compose.setContent {
-            LoginScreen(enCours, erreur, onConnexion = { e, m -> envois += e to m })
+            LoginScreen(isSigningIn, errorMessage, onSignIn = { e, m -> submissions += e to m })
         }
     }
 
     @Test
-    fun leBoutonAttendLesDeuxChamps() {
-        afficher()
+    fun buttonRequiresBothFields() {
+        show()
 
         compose.onNodeWithText("Se connecter").assertIsNotEnabled()
         compose.onNodeWithText("E-mail").performTextInput("a@exemple.fr")
@@ -37,33 +37,33 @@ class LoginScreenTest {
     }
 
     @Test
-    fun lesEspacesAutourDeLEmailSontRetires_pasCeuxDuMotDePasse() {
-        afficher()
+    fun trimsEmail_butNotPassword() {
+        show()
 
         compose.onNodeWithText("E-mail").performTextInput(" a@exemple.fr ")
         compose.onNodeWithText("Mot de passe").performTextInput(" secret ")
         compose.onNodeWithText("Se connecter").performClick()
-        compose.runOnIdle { assertEquals(listOf("a@exemple.fr" to " secret "), envois) }
+        compose.runOnIdle { assertEquals(listOf("a@exemple.fr" to " secret "), submissions) }
     }
 
     @Test
-    fun leMotDePasseEstMasque() {
-        afficher()
+    fun passwordIsMasked() {
+        show()
 
         compose.onNodeWithText("Mot de passe").performTextInput("secret")
         compose.onNodeWithText("••••••").assertIsDisplayed()
     }
 
     @Test
-    fun pendantLaConnexion_leBoutonEstInactif() {
-        afficher(enCours = true)
+    fun whileSigningIn_buttonIsDisabled() {
+        show(isSigningIn = true)
 
         compose.onNodeWithText("Connexion…").assertIsNotEnabled()
     }
 
     @Test
-    fun lErreurSAffiche() {
-        afficher(erreur = "E-mail ou mot de passe incorrect")
+    fun showsError() {
+        show(errorMessage = "E-mail ou mot de passe incorrect")
 
         compose.onNodeWithText("E-mail ou mot de passe incorrect").assertIsDisplayed()
     }

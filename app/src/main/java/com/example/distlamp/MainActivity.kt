@@ -16,57 +16,57 @@ import com.example.distlamp.ui.theme.DistLampTheme
 
 class MainActivity : ComponentActivity() {
 
-    private val controleur get() = (application as DistLampApp).controleur
+    private val controller get() = (application as DistLampApp).controller
 
     // En cas de refus, l'écoute fonctionne quand même : seule la notification est masquée
-    private val demandeNotification =
+    private val notificationPermissionLauncher =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) {}
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // Icônes claires dans les barres du système, sur le fond sombre de l'app
-        val barres = SystemBarStyle.dark(Color.TRANSPARENT)
-        enableEdgeToEdge(statusBarStyle = barres, navigationBarStyle = barres)
+        val barStyle = SystemBarStyle.dark(Color.TRANSPARENT)
+        enableEdgeToEdge(statusBarStyle = barStyle, navigationBarStyle = barStyle)
 
         setContent {
             DistLampTheme {
-                if (controleur.connecte) {
+                if (controller.isSignedIn) {
                     // À l'ouverture de l'app et après une connexion
                     LifecycleStartEffect(Unit) {
-                        LampService.demarrer(this@MainActivity)
-                        demanderNotification()
+                        LampService.start(this@MainActivity)
+                        requestNotificationPermission()
                         onStopOrDispose { }
                     }
                     // Le bouton n'allume pas directement : il écrit dans Firebase,
                     // exactement comme le ferait la télécommande.
                     LampScreen(
-                        allumee = controleur.lampe.allumee,
-                        flashDisponible = controleur.lampe.flashDisponible,
-                        enEcoute = controleur.enEcoute,
-                        erreur = controleur.erreur,
-                        onCommande = controleur::commander,
-                        onReprendre = { LampService.demarrer(this) },
-                        onDeconnexion = controleur::deconnecter
+                        isOn = controller.lamp.isOn,
+                        hasFlash = controller.lamp.hasFlash,
+                        isListening = controller.isListening,
+                        errorMessage = controller.errorMessage,
+                        onCommand = controller::sendCommand,
+                        onResumeListening = { LampService.start(this) },
+                        onSignOut = controller::signOut
                     )
                 } else {
                     LoginScreen(
-                        enCours = controleur.connexionEnCours,
-                        erreur = controleur.erreur,
-                        onConnexion = controleur::connecter
+                        isSigningIn = controller.isSigningIn,
+                        errorMessage = controller.errorMessage,
+                        onSignIn = controller::signIn
                     )
                 }
             }
         }
     }
 
-    private var notificationDemandee = false
+    private var notificationRequested = false
 
-    private fun demanderNotification() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU || notificationDemandee) return
-        notificationDemandee = true
+    private fun requestNotificationPermission() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU || notificationRequested) return
+        notificationRequested = true
         val permission = Manifest.permission.POST_NOTIFICATIONS
         if (ContextCompat.checkSelfPermission(this, permission) != PackageManager.PERMISSION_GRANTED) {
-            demandeNotification.launch(permission)
+            notificationPermissionLauncher.launch(permission)
         }
     }
 }

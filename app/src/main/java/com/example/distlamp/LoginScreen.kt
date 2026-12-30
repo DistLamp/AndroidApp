@@ -26,13 +26,13 @@ import androidx.compose.ui.unit.dp
 
 @Composable
 fun LoginScreen(
-    enCours: Boolean,
-    erreur: String?,
-    onConnexion: (email: String, motDePasse: String) -> Unit
+    isSigningIn: Boolean,
+    errorMessage: String?,
+    onSignIn: (email: String, password: String) -> Unit
 ) {
     var email by rememberSaveable { mutableStateOf("") }
     // Volontairement non sauvegardé : le mot de passe ne quitte pas la mémoire
-    var motDePasse by remember { mutableStateOf("") }
+    var password by remember { mutableStateOf("") }
 
     Column(
         modifier = Modifier
@@ -52,20 +52,20 @@ fun LoginScreen(
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email)
         )
         OutlinedTextField(
-            value = motDePasse,
-            onValueChange = { motDePasse = it },
+            value = password,
+            onValueChange = { password = it },
             label = { Text("Mot de passe") },
             singleLine = true,
             visualTransformation = PasswordVisualTransformation(),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password)
         )
         Button(
-            onClick = { onConnexion(email.trim(), motDePasse) },
+            onClick = { onSignIn(email.trim(), password) },
             // Firebase refuse les champs vides en levant une exception
-            enabled = !enCours && email.isNotBlank() && motDePasse.isNotEmpty()
+            enabled = !isSigningIn && email.isNotBlank() && password.isNotEmpty()
         ) {
-            Text(if (enCours) "Connexion…" else "Se connecter")
+            Text(if (isSigningIn) "Connexion…" else "Se connecter")
         }
-        if (erreur != null) Text(erreur, color = MaterialTheme.colorScheme.error)
+        if (errorMessage != null) Text(errorMessage, color = MaterialTheme.colorScheme.error)
     }
 }
