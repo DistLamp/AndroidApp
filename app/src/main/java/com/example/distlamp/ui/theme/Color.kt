@@ -10,7 +10,8 @@ val Cream = Color(0xFFF4F1EA)
 // Fond de l'app, identique à celui de la page web
 val BackgroundGray = Color(0xFF1C1B22)
 
-// Textes secondaires, contours et erreurs
+// Fenêtres, textes secondaires, contours et erreurs
+val DialogGray = Color(0xFF2C2B33)
 val MediumGray = Color(0xFF5A5E64)
 val OutlineGray = Color(0xFFA9ADB4)
 val LightGray = Color(0xFFD3D5D9)

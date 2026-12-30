@@ -4,6 +4,8 @@ import android.content.Context
 import android.hardware.camera2.CameraAccessException
 import android.hardware.camera2.CameraCharacteristics
 import android.hardware.camera2.CameraManager
+import android.os.Handler
+import android.os.Looper
 import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -11,34 +13,41 @@ import androidx.compose.runtime.setValue
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.database.DataSnapshot
 import com.google.firebase.database.DatabaseError
+import com.google.firebase.database.DatabaseReference
 import com.google.firebase.database.FirebaseDatabase
 import com.google.firebase.database.ValueEventListener
 
 /**
- * Relie le compte et la base Firebase au flash de l'appareil.
+ * Relie la base Firebase au flash de l'appareil.
+ *
+ * Le téléphone a sa propre identité Firebase, anonyme et invisible : les règles
+ * de la base s'en servent pour savoir qui peut le commander.
  *
  * L'écoute est démarrée et arrêtée par [LampService], pas par l'écran :
  * elle continue donc quand l'app n'est plus affichée.
  */
 class LampController(private val context: Context) {
 
-    // La "boîte aux lettres" partagée : une simple valeur true/false dans Firebase
-    private val ref = FirebaseDatabase.getInstance().getReference("lamp")
     private val auth = FirebaseAuth.getInstance()
+    private val root = FirebaseDatabase.getInstance().reference
+    private val connectedRef = FirebaseDatabase.getInstance().getReference(".info/connected")
+    private val handler = Handler(Looper.getMainLooper())
 
     val lamp = Lamp(findTorch())
 
-    var isSignedIn by mutableStateOf(auth.currentUser != null)
-        private set
-    var isSigningIn by mutableStateOf(false)
-        private set
     var isListening by mutableStateOf(false)
+        private set
+    var isConnected by mutableStateOf(false)
         private set
     var errorMessage by mutableStateOf<String?>(null)
         private set
+    var pairing by mutableStateOf<Pairing?>(null)
+        private set
 
-    // Appelé à chaque fois que la valeur "lamp" change dans Firebase
-    private val listener = object : ValueEventListener {
+    private var phoneRef: DatabaseReference? = null
+
+    // Appelé à chaque fois qu'un compte allume ou éteint ce téléphone
+    private val lampListener = object : ValueEventListener {
         override fun onDataChange(snapshot: DataSnapshot) {
             errorMessage = null
             // Toute valeur autre qu'un booléen est traitée comme absente
@@ -48,15 +57,24 @@ class LampController(private val context: Context) {
         override fun onCancelled(error: DatabaseError) {
             // Firebase a déjà retiré l'écoute (par exemple : accès refusé par les règles)
             Log.e(TAG, "Erreur Firebase : ${error.message}")
-            LampService.stop(context)
             errorMessage = "Accès à la base refusé"
         }
     }
 
-    init {
-        auth.addAuthStateListener {
-            isSignedIn = it.currentUser != null
-            if (!isSignedIn) LampService.stop(context)
+    // Appelé à chaque connexion ou coupure du réseau
+    private val connectionListener = object : ValueEventListener {
+        override fun onDataChange(snapshot: DataSnapshot) {
+            isConnected = snapshot.value == true
+            val onlineRef = phoneRef?.child("online") ?: return
+            if (isConnected) {
+                // Firebase passera lui-même le téléphone hors ligne si la connexion se coupe
+                onlineRef.onDisconnect().setValue(false)
+                onlineRef.setValue(true)
+            }
+        }
+
+        override fun onCancelled(error: DatabaseError) {
+            Log.e(TAG, "Erreur Firebase : ${error.message}")
         }
     }
 
@@ -64,39 +82,63 @@ class LampController(private val context: Context) {
         if (isListening) return
         isListening = true
         errorMessage = null
-        ref.addValueEventListener(listener)
+        signIn()
     }
 
     fun stopListening() {
         if (!isListening) return
         isListening = false
-        ref.removeEventListener(listener)
+        handler.removeCallbacksAndMessages(null)
+        connectedRef.removeEventListener(connectionListener)
+        isConnected = false
+        pairing?.stop()
+        phoneRef?.let {
+            it.child("on").removeEventListener(lampListener)
+            it.child("on").setValue(false)
+            it.child("online").setValue(false)
+        }
+        phoneRef = null
         // Sans écoute, plus personne ne pourrait éteindre la lampe à distance
         if (lamp.isOn) lamp.update(false)
     }
 
-    fun sendCommand(on: Boolean) {
-        ref.setValue(on).addOnFailureListener {
-            Log.e(TAG, "Commande refusée : ${it.message}")
-            errorMessage = "Commande refusée par la base"
-        }
+    fun revokeAll() {
+        phoneRef?.child("on")?.setValue(false)
+        pairing?.revokeAll()
     }
 
-    fun signIn(email: String, password: String) {
-        isSigningIn = true
-        errorMessage = null
-        auth.signInWithEmailAndPassword(email, password).addOnCompleteListener { result ->
-            isSigningIn = false
-            if (!result.isSuccessful) {
-                Log.e(TAG, "Connexion refusée", result.exception)
-                errorMessage = signInErrorMessage(result.exception)
+    /** Retrouve l'identité du téléphone, ou la crée au premier lancement. */
+    private fun signIn() {
+        val user = auth.currentUser
+        if (user != null && user.isAnonymous) {
+            attach(user.uid)
+            return
+        }
+        // Compte e-mail d'une ancienne version de l'app
+        if (user != null) auth.signOut()
+        auth.signInAnonymously().addOnCompleteListener { result ->
+            if (!isListening || phoneRef != null) return@addOnCompleteListener
+            val uid = auth.currentUser?.uid
+            if (result.isSuccessful && uid != null) {
+                errorMessage = null
+                attach(uid)
+            } else {
+                Log.e(TAG, "Identité non créée", result.exception)
+                errorMessage = "Connexion au service impossible, nouvel essai…"
+                handler.postDelayed({ if (isListening) signIn() }, RETRY_DELAY_MS)
             }
         }
     }
 
-    fun signOut() {
-        errorMessage = null
-        auth.signOut()
+    private fun attach(phoneId: String) {
+        val ref = root.child("phones").child(phoneId)
+        phoneRef = ref
+        ref.child("on").addValueEventListener(lampListener)
+        connectedRef.addValueEventListener(connectionListener)
+        val prefs = context.getSharedPreferences("pairing", Context.MODE_PRIVATE)
+        val current = pairing ?: Pairing(phoneId, root.child("codes"), ref.child("members"), prefs)
+        pairing = current
+        current.start()
     }
 
     /** Cherche la caméra qui possède un flash, ou `null` s'il n'y en a pas. */
@@ -121,5 +163,6 @@ class LampController(private val context: Context) {
 
     companion object {
         private const val TAG = "DistLamp"
+        private const val RETRY_DELAY_MS = 15_000L
     }
 }

@@ -16,6 +16,7 @@ private val DistLampColors = darkColorScheme(
     onBackground = Cream,
     surface = BackgroundGray,
     onSurface = Cream,
+    surfaceContainerHigh = DialogGray,
     surfaceVariant = MediumGray,
     onSurfaceVariant = LightGray,
     outline = OutlineGray,

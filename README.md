@@ -1,6 +1,6 @@
 # DistLamp
 
-Application Android qui allume et éteint la lampe torche d'un téléphone à distance, via Firebase Realtime Database.
+Application Android qui permet d'allumer et d'éteindre la lampe torche d'un téléphone à distance, depuis une page web.
 
 La télécommande est une page web : [en ligne](https://distlampweb.netlify.app/), [code source](https://github.com/DistLamp/webpage).
 
@@ -9,21 +9,37 @@ La télécommande est une page web : [en ligne](https://distlampweb.netlify.app/
 ## Fonctionnement
 
 ```
-Télécommande (page web)  ──écrit true / false──▶  Firebase, nœud « lamp »
+Page web (compte e-mail)  ──allumer / éteindre──▶  Firebase Realtime Database
                                                           │
                                                           ▼ temps réel
                                           App Android ──▶ lampe torche
 ```
 
-Il faut se connecter avec un compte Firebase autorisé (e-mail et mot de passe), dans l'app comme sur la télécommande. L'app retient la connexion.
+1. L'app affiche un code, par exemple `K7QF-3MXP`.
+2. Sur la page web, l'utilisateur crée un compte, puis ajoute le téléphone avec ce code et un nom facultatif.
+3. Il peut ensuite allumer, éteindre ou retirer chacun de ses téléphones.
 
-Le bouton de l'app n'allume pas directement la lampe : il écrit lui aussi dans Firebase. L'app et la télécommande suivent donc toujours la même valeur.
+Le code ne sert qu'une fois : l'app en affiche un nouveau après chaque ajout. Plusieurs comptes peuvent contrôler le même téléphone. Dans l'app, **Retirer tous les accès** les supprime tous.
+
+L'app ne demande aucune connexion. Elle crée seule une identité Firebase anonyme, propre au téléphone. Si l'app est désinstallée ou ses données effacées, cette identité est perdue et le téléphone doit être ajouté à nouveau.
+
+## Communication en temps réel
+
+L'app et la page gardent chacune une connexion WebSocket chiffrée ouverte avec Firebase, gérée par le SDK. Elles ne se parlent jamais directement et n'ont pas besoin d'être sur le même réseau.
+
+1. La page écrit `on: true` dans la base.
+2. Firebase vérifie les règles et enregistre la valeur.
+3. Firebase la pousse aussitôt au téléphone, et l'app allume la lampe.
+
+Après une coupure, le SDK se reconnecte seul et l'app reçoit la dernière valeur.
+
+Pour la présence, l'app demande d'avance à Firebase de passer `online` à `false` si la connexion se coupe. Si le réseau disparaît brutalement, Firebase peut mettre un moment à le détecter : la page affiche encore le téléphone en ligne pendant ce temps.
 
 ## Écoute en arrière-plan
 
 L'écoute démarre à l'ouverture de l'app et continue quand elle n'est plus affichée ou que l'écran est éteint. Android impose pour cela une notification permanente.
 
-Le bouton **Arrêter** de la notification (à déplier) coupe l'écoute et éteint la lampe. Rouvrir l'app, ou appuyer sur **Reprendre**, la relance : la dernière valeur de la base est alors appliquée.
+Le bouton **Arrêter** de la notification (à déplier) coupe l'écoute et éteint la lampe : le téléphone apparaît alors hors ligne sur la page. Rouvrir l'app, ou appuyer sur **Reprendre**, la relance.
 
 ## Prérequis
 
@@ -35,11 +51,11 @@ Les services Google Play ne sont pas utilisés par l'app.
 
 ## Installation
 
-1. Dans la [console Firebase](https://console.firebase.google.com), créer une **Realtime Database**, puis y ajouter la clé `lamp` avec la valeur `false`.
+1. Dans la [console Firebase](https://console.firebase.google.com), créer une **Realtime Database**.
 2. Ajouter une application Android avec le package `com.example.distlamp`.
 3. Télécharger `google-services.json` et le placer dans `app/`. Ce fichier est ignoré par Git : il faut le remettre sur chaque ordinateur. Il doit contenir `firebase_url` ; sinon, le télécharger à nouveau après avoir créé la base.
-4. Dans **Authentication**, activer le mode de connexion **Adresse e-mail/Mot de passe**, puis créer un utilisateur.
-5. Dans **Realtime Database > Règles**, publier les règles ci-dessous.
+4. Dans **Authentication > Mode de connexion**, activer **Adresse e-mail/Mot de passe** (pour la page web) et **Anonyme** (pour l'app).
+5. Dans **Realtime Database > Règles**, publier le contenu de `firebase/database.rules.json`.
 6. Brancher le téléphone avec le débogage USB activé, puis lancer l'app depuis Android Studio ou avec :
 
 ```bash
@@ -48,41 +64,46 @@ Les services Google Play ne sont pas utilisés par l'app.
 
 Si `adb` affiche « no permissions » sous Linux, il manque une règle udev pour le téléphone.
 
-## Règles de la base
+## Base de données
 
-Seuls les utilisateurs inscrits dans le nœud `autorises` peuvent lire et commander la lampe :
+Exemple avec un téléphone ajouté par un compte :
 
-```json
-{
-  "rules": {
-    "lamp": {
-      ".read": "auth != null && root.child('autorises').child(auth.uid).val() === true",
-      ".write": "auth != null && root.child('autorises').child(auth.uid).val() === true",
-      ".validate": "newData.isBoolean()"
-    },
-    "autorises": {
-      ".read": false,
-      ".write": false
-    }
-  }
-}
+```
+codes
+  K7QF3MXP: "idTéléphone"
+phones
+  idTéléphone
+    members
+      idCompte: "M4TR8WZC"
+    on: false
+    online: true
+users
+  idCompte
+    phones
+      idTéléphone
+        name: "Mon téléphone"
 ```
 
-Pour autoriser une personne :
+| Chemin | Contenu |
+|---|---|
+| `codes/{code}` | code valable en ce moment, et téléphone qu'il permet d'ajouter |
+| `phones/{phoneId}/on` | lampe allumée (`true`) ou éteinte (`false`) |
+| `phones/{phoneId}/online` | app connectée ou non |
+| `phones/{phoneId}/members/{uid}` | compte autorisé, avec le code qui a servi à l'ajout |
+| `users/{uid}/phones/{phoneId}/name` | nom donné au téléphone par ce compte |
 
-1. La créer dans **Authentication > Utilisateurs** et copier son UID.
-2. Dans **Realtime Database > Données**, ajouter sous `autorises` la clé `<UID>` avec la valeur booléenne `true`.
+`phoneId` est l'identité anonyme du téléphone, `uid` celle du compte.
 
-Pour lui retirer l'accès, supprimer cette clé. Le nœud `autorises` n'est modifiable que depuis la console Firebase.
+Un ajout est enregistré à deux endroits : `members` donne le droit de commander le téléphone, `users` sert à afficher la liste sur la page. **Retirer**, sur la page, efface les deux. **Retirer tous les accès**, dans l'app, n'efface que `members` : le téléphone reste dans la liste avec la mention « Accès retiré ».
 
-Tant que ces règles ne sont pas publiées, une base en mode test reste ouverte à tous, même avec l'écran de connexion. Firebase coupe ensuite tous les accès au bout de 30 jours, et la lampe ne répond plus.
+Les règles, dans `firebase/database.rules.json`, limitent chaque téléphone aux comptes qui l'ont ajouté. Elles sont indispensables : tant qu'elles ne sont pas publiées, une base en mode test reste ouverte à tous. Firebase coupe ensuite tous les accès au bout de 30 jours, et les lampes ne répondent plus.
 
 ## Tests
 
 | Tests | Commande | Appareil requis |
 |---|---|---|
-| Logique de la lampe (`LampTest`) | `./gradlew :app:testDebugUnitTest` | Non |
-| Écrans et messages d'erreur (`LampScreenTest`, `LoginScreenTest`, `ErrorsTest`) | `./gradlew :app:connectedDebugAndroidTest` | Oui |
+| Lampe et code d'ajout (`LampTest`, `PairingCodeTest`) | `./gradlew :app:testDebugUnitTest` | Non |
+| Écran (`LampScreenTest`) | `./gradlew :app:connectedDebugAndroidTest` | Oui |
 
 Ces tests n'écrivent pas dans Firebase et n'allument pas la lampe.
 
@@ -96,13 +117,14 @@ ANDROID_SERIAL=emulator-5554 ./gradlew :app:connectedDebugAndroidTest
 
 Dans `app/src/main/java/com/example/distlamp/` :
 
-- `LampController.kt` : gère la connexion, écoute Firebase et pilote le flash de l'appareil
+- `LampController.kt` : crée l'identité du téléphone, écoute Firebase et pilote le flash
+- `Pairing.kt` : publie le code d'ajout et suit les comptes autorisés
+- `PairingCode.kt` : génère et met en forme les codes
 - `LampService.kt` : garde l'écoute active en arrière-plan et affiche la notification
 - `DistLampApp.kt` : partage le contrôleur entre l'écran et le service
 - `MainActivity.kt` : affiche le bon écran et démarre l'écoute
 - `Lamp.kt` : applique les valeurs reçues et retient l'état de la lampe
-- `LampScreen.kt` et `LoginScreen.kt` : les écrans, en Jetpack Compose
-- `Errors.kt` : traduit les erreurs de connexion
+- `LampScreen.kt` : l'écran, en Jetpack Compose
 - `ui/theme/` : couleurs et thème
 
 ## Apparence

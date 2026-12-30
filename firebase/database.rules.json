@@ -1,0 +1,51 @@
+{
+  "rules": {
+    "codes": {
+      "$code": {
+        ".read": "auth != null",
+        ".write": "auth != null && ((newData.val() === auth.uid && (!data.exists() || data.val() === auth.uid)) || (!newData.exists() && (!data.exists() || data.val() === auth.uid || newData.parent().parent().child('phones').child(data.val()).child('members').child(auth.uid).val() === $code)))",
+        ".validate": "newData.isString() && $code.matches(/^[A-HJ-NP-Z2-9]{8}$/)"
+      }
+    },
+    "phones": {
+      "$phoneId": {
+        "on": {
+          ".read": "auth != null && (auth.uid === $phoneId || root.child('phones').child($phoneId).child('members').child(auth.uid).exists())",
+          ".write": "auth != null && (auth.uid === $phoneId || root.child('phones').child($phoneId).child('members').child(auth.uid).exists())",
+          ".validate": "newData.isBoolean()"
+        },
+        "online": {
+          ".read": "auth != null && (auth.uid === $phoneId || root.child('phones').child($phoneId).child('members').child(auth.uid).exists())",
+          ".write": "auth != null && auth.uid === $phoneId",
+          ".validate": "newData.isBoolean()"
+        },
+        "members": {
+          ".read": "auth != null && auth.uid === $phoneId",
+          ".write": "auth != null && auth.uid === $phoneId && !newData.exists()",
+          "$uid": {
+            ".read": "auth != null && auth.uid === $uid",
+            ".write": "auth != null && auth.uid === $uid && auth.provider !== 'anonymous' && (!newData.exists() || (root.child('codes').child(newData.val()).val() === $phoneId && !newData.parent().parent().parent().parent().child('codes').child(newData.val()).exists()))",
+            ".validate": "newData.isString()"
+          }
+        }
+      }
+    },
+    "users": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "phones": {
+          "$phoneId": {
+            ".write": "auth != null && auth.uid === $uid && auth.provider !== 'anonymous'",
+            ".validate": "newData.hasChildren(['name'])",
+            "name": {
+              ".validate": "newData.isString() && newData.val().length <= 40"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        }
+      }
+    }
+  }
+}

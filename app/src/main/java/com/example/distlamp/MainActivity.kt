@@ -1,10 +1,13 @@
 package com.example.distlamp
 
 import android.Manifest
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.pm.PackageManager
 import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
@@ -30,32 +33,34 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             DistLampTheme {
-                if (controller.isSignedIn) {
-                    // À l'ouverture de l'app et après une connexion
-                    LifecycleStartEffect(Unit) {
-                        LampService.start(this@MainActivity)
-                        requestNotificationPermission()
-                        onStopOrDispose { }
-                    }
-                    // Le bouton n'allume pas directement : il écrit dans Firebase,
-                    // exactement comme le ferait la télécommande.
-                    LampScreen(
-                        isOn = controller.lamp.isOn,
-                        hasFlash = controller.lamp.hasFlash,
-                        isListening = controller.isListening,
-                        errorMessage = controller.errorMessage,
-                        onCommand = controller::sendCommand,
-                        onResumeListening = { LampService.start(this) },
-                        onSignOut = controller::signOut
-                    )
-                } else {
-                    LoginScreen(
-                        isSigningIn = controller.isSigningIn,
-                        errorMessage = controller.errorMessage,
-                        onSignIn = controller::signIn
-                    )
+                // À chaque ouverture de l'app
+                LifecycleStartEffect(Unit) {
+                    LampService.start(this@MainActivity)
+                    requestNotificationPermission()
+                    onStopOrDispose { }
                 }
+                LampScreen(
+                    isOn = controller.lamp.isOn,
+                    hasFlash = controller.lamp.hasFlash,
+                    isListening = controller.isListening,
+                    isConnected = controller.isConnected,
+                    code = controller.pairing?.code,
+                    memberCount = controller.pairing?.memberCount ?: 0,
+                    errorMessage = controller.errorMessage,
+                    onCopyCode = ::copyCode,
+                    onRevokeAll = controller::revokeAll,
+                    onResumeListening = { LampService.start(this) }
+                )
             }
+        }
+    }
+
+    private fun copyCode(code: String) {
+        val clipboard = getSystemService(ClipboardManager::class.java)
+        clipboard.setPrimaryClip(ClipData.newPlainText("Code DistLamp", code))
+        // Android 13 et plus affiche déjà sa propre confirmation
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+            Toast.makeText(this, "Code copié", Toast.LENGTH_SHORT).show()
         }
     }
 

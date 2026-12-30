@@ -35,10 +35,6 @@ class LampService : Service() {
             stopSelf()
             return START_NOT_STICKY
         }
-        if (!controller.isSignedIn) {
-            stopSelf()
-            return START_NOT_STICKY
-        }
         controller.startListening()
         // Si Android tue le service pour libérer de la mémoire, il le relancera
         return START_STICKY
