@@ -16,9 +16,15 @@ class LampeScreenTest {
 
     private val commandes = mutableListOf<Boolean>()
 
-    private fun afficher(allumee: Boolean, flashDisponible: Boolean = true) {
+    private var deconnexions = 0
+
+    private fun afficher(allumee: Boolean, flashDisponible: Boolean = true, erreur: String? = null) {
         compose.setContent {
-            LampeScreen(allumee, flashDisponible, onCommande = { commandes += it })
+            LampeScreen(
+                allumee, flashDisponible, erreur,
+                onCommande = { commandes += it },
+                onDeconnexion = { deconnexions++ }
+            )
         }
     }
 
@@ -52,5 +58,17 @@ class LampeScreenTest {
         afficher(allumee = false, flashDisponible = false)
 
         compose.onNodeWithText("Aucun flash détecté sur cet appareil").assertIsDisplayed()
+    }
+
+    @Test
+    fun erreurEtDeconnexion() {
+        afficher(allumee = false, erreur = "Accès à la base refusé")
+
+        compose.onNodeWithText("Accès à la base refusé").assertIsDisplayed()
+        compose.onNodeWithText("Se déconnecter").performClick()
+        compose.runOnIdle {
+            assertEquals(1, deconnexions)
+            assertEquals(emptyList<Boolean>(), commandes)
+        }
     }
 }

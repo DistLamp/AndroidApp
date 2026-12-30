@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -18,7 +19,9 @@ import androidx.compose.ui.unit.dp
 fun LampeScreen(
     allumee: Boolean,
     flashDisponible: Boolean,
-    onCommande: (Boolean) -> Unit
+    erreur: String?,
+    onCommande: (Boolean) -> Unit,
+    onDeconnexion: () -> Unit
 ) {
     Column(
         modifier = Modifier.fillMaxSize(),
@@ -39,5 +42,13 @@ fun LampeScreen(
             Spacer(Modifier.height(16.dp))
             Text("Aucun flash détecté sur cet appareil")
         }
+
+        if (erreur != null) {
+            Spacer(Modifier.height(16.dp))
+            Text(erreur, color = MaterialTheme.colorScheme.error)
+        }
+
+        Spacer(Modifier.height(24.dp))
+        TextButton(onClick = onDeconnexion) { Text("Se déconnecter") }
     }
 }
