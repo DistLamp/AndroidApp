@@ -95,7 +95,10 @@ class LampController(private val context: Context) {
                 phoneRef?.updateChildren(mapOf("on" to true, "applied" to true))
                 return
             }
-            lamp.update(value)
+            // Rien à commander si la lampe est déjà dans cet état. Sinon DistLamp la garderait
+            // allumée après la fermeture de l'app qui l'a allumée.
+            val on = value ?: false
+            if (lamp.isOn != on || isTorchOn != on) lamp.update(on)
             // Confirme à la page l'état réel de la lampe, même si la commande a échoué
             phoneRef?.child("applied")?.setValue(lamp.isOn)
         }
