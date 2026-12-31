@@ -92,6 +92,13 @@ Android n'accepte une mise à jour que si elle est signée avec la même clé qu
 
 L'APK signé est créé dans `app/build/outputs/apk/release/app-release.apk`. L'essayer sur un téléphone avant de le distribuer : il est optimisé, et peut échouer là où la version de développement fonctionne.
 
+Pour la publier, créer une [Release GitHub](https://github.com/DistLamp/AndroidApp/releases) avec une étiquette du type `v1.1` :
+
+- Y joindre l'APK sous le nom exact `DistLamp.apk`. La page web utilise l'adresse fixe `https://github.com/DistLamp/AndroidApp/releases/latest/download/DistLamp.apk`, qui mène toujours à la dernière version.
+- Attendre la fin de l'envoi du fichier avant de publier.
+- Ne pas cocher « pre-release » : cette adresse l'ignorerait.
+- Vérifier ensuite le téléchargement depuis cette adresse.
+
 La clé et `keystore.properties` sont ignorés par Git. **Conserver une copie de la clé et du mot de passe en lieu sûr** : sans eux, plus aucune mise à jour n'est possible.
 
 La version de développement et la version signée ont le même identifiant mais pas la même signature : il faut désinstaller l'une avant d'installer l'autre, puis ajouter le téléphone à nouveau.
