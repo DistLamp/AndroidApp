@@ -141,4 +141,4 @@ Images, dans `app/src/main/res/drawable/` :
 ## Limites actuelles
 
 - **Après un redémarrage du téléphone**, il faut rouvrir l'app une fois. De même après « Forcer l'arrêt ».
-- **Longue veille** : écran éteint pendant des heures, Android endort le processeur et la connexion à Firebase peut tomber. Le téléphone apparaît alors hors ligne jusqu'à ce qu'on rouvre l'app. C'est un choix : l'empêcher viderait la batterie plus vite.
+- **Longue veille** : écran éteint pendant des heures, Android endort le processeur et la connexion à Firebase peut tomber par moments. Le téléphone apparaît alors hors ligne, le plus souvent de quelques minutes à une demi-heure, puis se reconnecte seul. Rouvrir l'app le reconnecte aussitôt. C'est un choix : l'empêcher viderait la batterie plus vite.
