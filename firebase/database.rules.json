@@ -19,6 +19,11 @@
           ".write": "auth != null && auth.uid === $phoneId",
           ".validate": "newData.isBoolean()"
         },
+        "applied": {
+          ".read": "auth != null && (auth.uid === $phoneId || root.child('phones').child($phoneId).child('members').child(auth.uid).exists())",
+          ".write": "auth != null && auth.uid === $phoneId",
+          ".validate": "newData.isBoolean()"
+        },
         "members": {
           ".read": "auth != null && auth.uid === $phoneId",
           ".write": "auth != null && auth.uid === $phoneId && !newData.exists()",

@@ -30,6 +30,7 @@ L'app et la page gardent chacune une connexion WebSocket chiffrée ouverte avec 
 1. La page écrit `on: true` dans la base.
 2. Firebase vérifie les règles et enregistre la valeur.
 3. Firebase la pousse aussitôt au téléphone, et l'app allume la lampe.
+4. L'app écrit l'état réel de la lampe dans `applied`. Sans cette confirmation au bout de 5 secondes, la page signale que le téléphone ne répond pas et annule la commande.
 
 Après une coupure, le SDK se reconnecte seul et l'app reçoit la dernière valeur.
 
@@ -76,6 +77,7 @@ phones
     members
       idCompte: "M4TR8WZC"
     on: false
+    applied: false
     online: true
 users
   idCompte
@@ -87,7 +89,8 @@ users
 | Chemin | Contenu |
 |---|---|
 | `codes/{code}` | code valable en ce moment, et téléphone qu'il permet d'ajouter |
-| `phones/{phoneId}/on` | lampe allumée (`true`) ou éteinte (`false`) |
+| `phones/{phoneId}/on` | état demandé : allumée (`true`) ou éteinte (`false`) |
+| `phones/{phoneId}/applied` | état réel de la lampe, confirmé par l'app |
 | `phones/{phoneId}/online` | app connectée ou non |
 | `phones/{phoneId}/members/{uid}` | compte autorisé, avec le code qui a servi à l'ajout |
 | `users/{uid}/phones/{phoneId}/name` | nom donné au téléphone par ce compte |

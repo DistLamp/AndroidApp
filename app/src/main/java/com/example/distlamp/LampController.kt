@@ -52,6 +52,8 @@ class LampController(private val context: Context) {
             errorMessage = null
             // Toute valeur autre qu'un booléen est traitée comme absente
             lamp.update(snapshot.value as? Boolean)
+            // Confirme à la page l'état réel de la lampe, même si la commande a échoué
+            phoneRef?.child("applied")?.setValue(lamp.isOn)
         }
 
         override fun onCancelled(error: DatabaseError) {
@@ -115,6 +117,7 @@ class LampController(private val context: Context) {
             it.child("on").removeEventListener(lampListener)
             it.child("online").removeEventListener(onlineListener)
             it.child("on").setValue(false)
+            it.child("applied").setValue(false)
             it.child("online").setValue(false)
         }
         phoneRef = null
