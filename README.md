@@ -96,6 +96,29 @@ La clé et `keystore.properties` sont ignorés par Git. **Conserver une copie de
 
 La version de développement et la version signée ont le même identifiant mais pas la même signature : il faut désinstaller l'une avant d'installer l'autre, puis ajouter le téléphone à nouveau.
 
+## Reprendre le projet sur un autre ordinateur
+
+Ces fichiers ne sont pas dans le dépôt :
+
+| Fichier | Comment le retrouver |
+|---|---|
+| `distlamp.jks` et son mot de passe | **uniquement depuis une sauvegarde** |
+| `keystore.properties` | à recréer, avec le nouveau chemin de la clé |
+| `app/google-services.json` | à télécharger dans Firebase : **Paramètres du projet > Général**, app `io.github.distlamp` |
+| `local.properties` | recréé par Android Studio |
+
+1. Installer Git et Android Studio, puis cloner le dépôt.
+2. Remettre `google-services.json` dans `app/`.
+3. Copier `distlamp.jks` dans un dossier hors du dépôt, puis créer `keystore.properties` (voir [Version à distribuer](#version-à-distribuer)).
+4. Ouvrir le projet dans Android Studio et attendre la fin de la synchronisation.
+5. Vérifier avec `./gradlew :app:assembleRelease`.
+
+Ne jamais recréer une clé pour remplacer l'ancienne : elle ne pourrait pas mettre à jour les apps déjà installées.
+
+Chaque ordinateur signe la version de développement avec sa propre clé. Android la refuse donc par-dessus une version installée depuis un autre ordinateur, ou par-dessus la version signée.
+
+La page web a son propre fichier à remettre, `.env` : voir [son README](https://github.com/DistLamp/webpage#readme).
+
 ## Base de données
 
 Exemple avec un téléphone ajouté par un compte :
