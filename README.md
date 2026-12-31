@@ -55,7 +55,7 @@ Les services Google Play ne sont pas utilisés par l'app.
 ## Installation
 
 1. Dans la [console Firebase](https://console.firebase.google.com), créer une **Realtime Database**.
-2. Ajouter une application Android avec le package `com.example.distlamp`.
+2. Ajouter une application Android avec le package `io.github.distlamp`.
 3. Télécharger `google-services.json` et le placer dans `app/`. Ce fichier est ignoré par Git : il faut le remettre sur chaque ordinateur. Il doit contenir `firebase_url` ; sinon, le télécharger à nouveau après avoir créé la base.
 4. Dans **Authentication > Mode de connexion**, activer **Adresse e-mail/Mot de passe** (pour la page web) et **Anonyme** (pour l'app).
 5. Dans **Realtime Database > Règles**, publier le contenu de `firebase/database.rules.json`.
@@ -66,6 +66,35 @@ Les services Google Play ne sont pas utilisés par l'app.
 ```
 
 Si `adb` affiche « no permissions » sous Linux, il manque une règle udev pour le téléphone.
+
+## Version à distribuer
+
+Android n'accepte une mise à jour que si elle est signée avec la même clé que la version installée.
+
+1. Créer la clé, une seule fois, dans un dossier hors du dépôt. `keytool` est fourni avec Android Studio, dans `jbr/bin` :
+
+   ```bash
+   keytool -genkeypair -keystore distlamp.jks -alias distlamp -keyalg RSA -keysize 4096 -validity 36500 -dname "CN=DistLamp"
+   ```
+
+2. Créer `keystore.properties` à la racine du projet :
+
+   ```
+   storeFile=/chemin/complet/vers/distlamp.jks
+   password=MOT_DE_PASSE
+   ```
+
+3. À chaque nouvelle version, augmenter `versionCode` et `versionName` dans `app/build.gradle.kts`, puis lancer :
+
+   ```bash
+   ./gradlew :app:assembleRelease
+   ```
+
+L'APK signé est créé dans `app/build/outputs/apk/release/app-release.apk`. L'essayer sur un téléphone avant de le distribuer : il est optimisé, et peut échouer là où la version de développement fonctionne.
+
+La clé et `keystore.properties` sont ignorés par Git. **Conserver une copie de la clé et du mot de passe en lieu sûr** : sans eux, plus aucune mise à jour n'est possible.
+
+La version de développement et la version signée ont le même identifiant mais pas la même signature : il faut désinstaller l'une avant d'installer l'autre, puis ajouter le téléphone à nouveau.
 
 ## Base de données
 

@@ -17,3 +17,8 @@ local.properties
 /captures
 
 app/google-services.json
+
+# Signature : ne jamais publier
+keystore.properties
+*.jks
+*.keystore
