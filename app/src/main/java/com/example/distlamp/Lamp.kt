@@ -28,4 +28,14 @@ class Lamp(private val torch: Torch?) {
         // En cas d'échec, on garde l'état précédent : la lampe n'a pas changé
         if (torch?.setEnabled(on) == true) isOn = on
     }
+
+    /**
+     * Reprend l'état réel de la torche, changé sans passer par DistLamp.
+     * Renvoie `true` si cet état est nouveau.
+     */
+    fun sync(actual: Boolean): Boolean {
+        if (torch == null || actual == isOn) return false
+        isOn = actual
+        return true
+    }
 }

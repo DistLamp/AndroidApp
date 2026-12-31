@@ -32,6 +32,8 @@ L'app et la page gardent chacune une connexion WebSocket chiffrée ouverte avec 
 3. Firebase la pousse aussitôt au téléphone, et l'app allume la lampe.
 4. L'app écrit l'état réel de la lampe dans `applied`. Sans cette confirmation au bout de 5 secondes, la page signale que le téléphone ne répond pas et annule la commande.
 
+Si la lampe est allumée ou éteinte depuis le téléphone (raccourci d'Android ou autre app), l'app met aussi `on` et `applied` à jour, et la page suit.
+
 Après une coupure, le SDK se reconnecte seul et l'app reçoit la dernière valeur.
 
 Pour la présence, l'app demande d'avance à Firebase de passer `online` à `false` si la connexion se coupe. Si le réseau disparaît brutalement, Firebase peut mettre un moment à le détecter : la page affiche encore le téléphone en ligne pendant ce temps.

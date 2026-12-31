@@ -64,10 +64,28 @@ class LampTest {
     }
 
     @Test
+    fun `change made outside the app is followed without sending a command`() {
+        assertTrue(lamp.sync(true))
+        assertTrue(lamp.isOn)
+        assertTrue(lamp.sync(false))
+        assertFalse(lamp.isOn)
+        assertEquals(emptyList<Boolean>(), torch.commands)
+    }
+
+    @Test
+    fun `state already known is not a change`() {
+        lamp.update(true)
+
+        assertFalse(lamp.sync(true))
+        assertTrue(lamp.isOn)
+    }
+
+    @Test
     fun `lamp never turns on without a flash`() {
         val lampWithoutFlash = Lamp(null)
         lampWithoutFlash.update(true)
 
+        assertFalse(lampWithoutFlash.sync(true))
         assertFalse(lampWithoutFlash.hasFlash)
         assertFalse(lampWithoutFlash.isOn)
     }

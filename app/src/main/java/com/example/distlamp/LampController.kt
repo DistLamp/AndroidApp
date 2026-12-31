@@ -33,7 +33,11 @@ class LampController(private val context: Context) {
     private val connectedRef = FirebaseDatabase.getInstance().getReference(".info/connected")
     private val handler = Handler(Looper.getMainLooper())
 
-    val lamp = Lamp(findTorch())
+    private val cameraManager =
+        context.getSystemService(Context.CAMERA_SERVICE) as CameraManager
+    private val torchId = findTorchId()
+
+    val lamp = Lamp(torchId?.let(::createTorch))
 
     var isListening by mutableStateOf(false)
         private set
@@ -46,12 +50,52 @@ class LampController(private val context: Context) {
 
     private var phoneRef: DatabaseReference? = null
 
+    // Dernier état du flash annoncé par Android, quelle que soit l'app qui l'a changé
+    private var isTorchOn = false
+    private var isFirstValue = true
+
+    // Appelé aussi quand la lampe est changée par le raccourci du téléphone ou une autre app
+    private val torchCallback = object : CameraManager.TorchCallback() {
+        override fun onTorchModeChanged(cameraId: String, enabled: Boolean) {
+            if (cameraId == torchId) onTorchChanged(enabled)
+        }
+
+        // La caméra est utilisée : Android a éteint la lampe
+        override fun onTorchModeUnavailable(cameraId: String) {
+            if (cameraId == torchId) onTorchChanged(false)
+        }
+    }
+
+    // Écrit l'état réel dans la base pour que la page l'affiche
+    private val publishTorchState = Runnable {
+        if (lamp.sync(isTorchOn)) {
+            Log.i(TAG, "Lampe changée depuis le téléphone : $isTorchOn")
+            phoneRef?.updateChildren(mapOf("on" to isTorchOn, "applied" to isTorchOn))
+        }
+    }
+
+    private fun onTorchChanged(enabled: Boolean) {
+        isTorchOn = enabled
+        // Court délai : les annonces dues à nos propres commandes arrivent un peu après elles
+        handler.removeCallbacks(publishTorchState)
+        handler.postDelayed(publishTorchState, TORCH_SYNC_DELAY_MS)
+    }
+
     // Appelé à chaque fois qu'un compte allume ou éteint ce téléphone
     private val lampListener = object : ValueEventListener {
         override fun onDataChange(snapshot: DataSnapshot) {
             errorMessage = null
             // Toute valeur autre qu'un booléen est traitée comme absente
-            lamp.update(snapshot.value as? Boolean)
+            val value = snapshot.value as? Boolean
+            val keepsTorch = isFirstValue && isTorchOn && value != true
+            isFirstValue = false
+            if (keepsTorch) {
+                // Lampe allumée à la main avant l'ouverture de l'app : on ne l'éteint pas
+                lamp.sync(true)
+                phoneRef?.updateChildren(mapOf("on" to true, "applied" to true))
+                return
+            }
+            lamp.update(value)
             // Confirme à la page l'état réel de la lampe, même si la commande a échoué
             phoneRef?.child("applied")?.setValue(lamp.isOn)
         }
@@ -103,12 +147,14 @@ class LampController(private val context: Context) {
         if (isListening) return
         isListening = true
         errorMessage = null
+        if (torchId != null) cameraManager.registerTorchCallback(torchCallback, handler)
         signIn()
     }
 
     fun stopListening() {
         if (!isListening) return
         isListening = false
+        if (torchId != null) cameraManager.unregisterTorchCallback(torchCallback)
         handler.removeCallbacksAndMessages(null)
         connectedRef.removeEventListener(connectionListener)
         isConnected = false
@@ -156,6 +202,7 @@ class LampController(private val context: Context) {
     private fun attach(phoneId: String) {
         val ref = root.child("phones").child(phoneId)
         phoneRef = ref
+        isFirstValue = true
         ref.child("on").addValueEventListener(lampListener)
         connectedRef.addValueEventListener(connectionListener)
         ref.child("online").addValueEventListener(onlineListener)
@@ -166,28 +213,26 @@ class LampController(private val context: Context) {
     }
 
     /** Cherche la caméra qui possède un flash, ou `null` s'il n'y en a pas. */
-    private fun findTorch(): Torch? {
-        val cameraManager = context.getSystemService(Context.CAMERA_SERVICE) as CameraManager
-        val id = cameraManager.cameraIdList.firstOrNull { id ->
-            cameraManager.getCameraCharacteristics(id)
-                .get(CameraCharacteristics.FLASH_INFO_AVAILABLE) == true
-        } ?: return null
+    private fun findTorchId(): String? = cameraManager.cameraIdList.firstOrNull { id ->
+        cameraManager.getCameraCharacteristics(id)
+            .get(CameraCharacteristics.FLASH_INFO_AVAILABLE) == true
+    }
 
-        return Torch { on ->
-            try {
-                cameraManager.setTorchMode(id, on)
-                true
-            } catch (e: CameraAccessException) {
-                // Arrive par exemple si une autre app utilise déjà la caméra
-                Log.e(TAG, "Impossible de changer la lampe : ${e.message}")
-                false
-            }
+    private fun createTorch(id: String) = Torch { on ->
+        try {
+            cameraManager.setTorchMode(id, on)
+            true
+        } catch (e: CameraAccessException) {
+            // Arrive par exemple si une autre app utilise déjà la caméra
+            Log.e(TAG, "Impossible de changer la lampe : ${e.message}")
+            false
         }
     }
 
     companion object {
         private const val TAG = "DistLamp"
         private const val RETRY_DELAY_MS = 15_000L
+        private const val TORCH_SYNC_DELAY_MS = 300L
         private const val ONLINE_FIX_DELAY_MS = 1_000L
     }
 }
