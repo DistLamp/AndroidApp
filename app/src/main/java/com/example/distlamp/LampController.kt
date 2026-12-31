@@ -65,12 +65,31 @@ class LampController(private val context: Context) {
     private val connectionListener = object : ValueEventListener {
         override fun onDataChange(snapshot: DataSnapshot) {
             isConnected = snapshot.value == true
+            Log.i(TAG, if (isConnected) "Connecté à Firebase" else "Déconnecté de Firebase")
             val onlineRef = phoneRef?.child("online") ?: return
             if (isConnected) {
                 // Firebase passera lui-même le téléphone hors ligne si la connexion se coupe
                 onlineRef.onDisconnect().setValue(false)
                 onlineRef.setValue(true)
             }
+        }
+
+        override fun onCancelled(error: DatabaseError) {
+            Log.e(TAG, "Erreur Firebase : ${error.message}")
+        }
+    }
+
+    // Après une coupure, Firebase peut enregistrer la fin de l'ancienne connexion
+    // alors que la nouvelle est déjà active : le téléphone semblerait hors ligne
+    private val onlineListener = object : ValueEventListener {
+        override fun onDataChange(snapshot: DataSnapshot) {
+            if (snapshot.value != false) return
+            handler.postDelayed({
+                if (isListening && isConnected) {
+                    Log.i(TAG, "Présence rétablie")
+                    phoneRef?.child("online")?.setValue(true)
+                }
+            }, ONLINE_FIX_DELAY_MS)
         }
 
         override fun onCancelled(error: DatabaseError) {
@@ -94,6 +113,7 @@ class LampController(private val context: Context) {
         pairing?.stop()
         phoneRef?.let {
             it.child("on").removeEventListener(lampListener)
+            it.child("online").removeEventListener(onlineListener)
             it.child("on").setValue(false)
             it.child("online").setValue(false)
         }
@@ -135,6 +155,7 @@ class LampController(private val context: Context) {
         phoneRef = ref
         ref.child("on").addValueEventListener(lampListener)
         connectedRef.addValueEventListener(connectionListener)
+        ref.child("online").addValueEventListener(onlineListener)
         val prefs = context.getSharedPreferences("pairing", Context.MODE_PRIVATE)
         val current = pairing ?: Pairing(phoneId, root.child("codes"), ref.child("members"), prefs)
         pairing = current
@@ -164,5 +185,6 @@ class LampController(private val context: Context) {
     companion object {
         private const val TAG = "DistLamp"
         private const val RETRY_DELAY_MS = 15_000L
+        private const val ONLINE_FIX_DELAY_MS = 1_000L
     }
 }
